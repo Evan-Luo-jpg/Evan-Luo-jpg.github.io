@@ -1,173 +1,231 @@
-"use client";
+import Image from "next/image";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import Box from "@/components/Box";
+import CopyEmail from "@/components/CopyEmail";
+import {
+  awards,
+  education,
+  experience,
+  news,
+  profile,
+  programs,
+  projects,
+  publications,
+  skills,
+  teaching,
+  type Job,
+} from "@/data/site";
 
-import { useState, useEffect, useRef } from 'react';
-import NavBar from '../components/NavBar';
-import Footer from '../components/Footer';
-import Hero from '../components/Hero';
-import ProjectCard from '../components/ProjectCard';
-import Publications from '../components/Publications';
-import Snowfall from '../components/Snowfall';
-import SnowScrollEffect from '../components/SnowScrollEffect';
-import { getProjects } from '../lib/projects';
-import { getPapers, Paper } from '../lib/papers';
+/*
+ * Page layout. To change any text, links, jobs, papers or projects,
+ * edit src/data/site.ts. You shouldn't need to touch this file.
+ */
 
-interface Project {
-  id: string;
-  title: string;
-  description: string;
-  technologies: string[];
-  repo?: string;
-  demo?: string;
+const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
+
+function JobLine({ job }: { job: Job }) {
+  return (
+    <>
+      <b>{job.org}</b> - {job.role}, {job.dates} <span className="muted">({job.location})</span>
+      {job.details && (
+        <ul className="sub">
+          {job.details.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
 }
 
 export default function Home() {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [papers, setPapers] = useState<Paper[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const projectsRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [projectsData, papersData] = await Promise.all([
-          getProjects(),
-          getPapers()
-        ]);
-        setProjects(projectsData);
-        setPapers(papersData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load data');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const windowHeight = window.innerHeight;
-      const documentHeight = document.documentElement.scrollHeight;
-      const scrollProgress = scrollY / (documentHeight - windowHeight);
-      
-      // Update background position based on scroll
-      const backgroundPosition = scrollProgress * 300; // 300vh total background height
-      document.documentElement.style.setProperty('--scroll-bg-position', `${backgroundPosition}vh`);
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToProjects = () => {
-    projectsRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
   return (
-    <div className="min-h-screen bg-[#eaf5fd]" style={{ '--scroll-bg-position': '0vh' } as React.CSSProperties}>
-      <Snowfall />
-      <SnowScrollEffect>
-        <NavBar />
-        
-        <Hero onScrollToProjects={scrollToProjects} />
-        
-        <main>
-          {/* Projects Section */}
-          <section id="projects" ref={projectsRef} className="py-20 px-4">
-            <div className="max-w-7xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="text-4xl md:text-5xl font-bold text-[#023E8A] mb-6 fade-in-up">
-                  Featured Projects
-                </h2>
-              </div>
+    <div className="page">
+      <Header />
 
-              {loading ? (
-                <div className="flex justify-center items-center min-h-[400px]">
-                  <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[#023E8A]"></div>
-                </div>
-              ) : error ? (
-                <div className="text-center text-red-600 bg-white/70 backdrop-blur-sm rounded-2xl p-8">
-                  <h3 className="text-xl font-semibold mb-2">Error Loading Projects</h3>
-                  <p>{error}</p>
-                </div>
-              ) : projects.length === 0 ? (
-                <div className="text-center bg-white/70 backdrop-blur-sm rounded-2xl p-8">
-                  <h3 className="text-xl font-semibold mb-2 text-[#023E8A]">No Projects Yet</h3>
-                  <p className="text-gray-600">Projects will appear here as they become available.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                  {projects.map((project, index) => (
-                    <ProjectCard key={project.id} project={project} index={index} />
+      <div className="columns">
+        {/* ───── left sidebar ───── */}
+        <aside className="sidebar">
+          <Box title="Latest News">
+            <ol className="list-num">
+              {news.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+            </ol>
+          </Box>
+
+          <Box title="Links">
+            <ul className="list">
+              <li>
+                <a href={profile.github} {...ext}>
+                  GitHub
+                </a>
+              </li>
+              <li>
+                <a href={profile.linkedin} {...ext}>
+                  LinkedIn
+                </a>
+              </li>
+              <li>
+                <a href="#contact">Email</a>
+              </li>
+            </ul>
+          </Box>
+
+          <Box title="Awards">
+            <ul className="list">
+              {awards.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ul>
+          </Box>
+
+          <Box title="Teaching">
+            <p className="muted">Teaching Assistant for:</p>
+            <ul className="list">
+              {teaching.map((t) => (
+                <li key={t.course + t.term}>
+                  {t.course} <span className="muted">({t.term})</span>
+                </li>
+              ))}
+            </ul>
+          </Box>
+        </aside>
+
+        {/* ───── main column ───── */}
+        <main className="main">
+          <Box id="about" title="About">
+            <p>{profile.about}</p>
+            <ul className="list">
+              <li>
+                <b>{education.school}</b> - {education.degree}, {education.grad}{" "}
+                <span className="muted">(GPA {education.gpa})</span>
+              </li>
+              <li>
+                <b>Coursework:</b> {education.coursework.join(", ")}
+              </li>
+              <li>
+                <b>Activities:</b> {education.activities.join(", ")}
+              </li>
+            </ul>
+          </Box>
+
+          <Box id="research" title="Research">
+            <ul className="list">
+              {publications.map((p) => (
+                <li key={p.title}>
+                  <b>{p.short}:</b> {p.title} ({p.venue}){" "}
+                  {p.links.map((l) => (
+                    <span key={l.href}>
+                      [
+                      <a href={l.href} {...ext}>
+                        {l.label}
+                      </a>
+                      ]{" "}
+                    </span>
                   ))}
-                </div>
-              )}
-            </div>
-          </section>
+                  <div className="muted" style={{ fontSize: 13 }}>
+                    {p.authors.map((a, i) => (
+                      <span key={a}>
+                        {a === profile.name ? <b>{a}</b> : a}
+                        {i < p.authors.length - 1 ? ", " : ""}
+                      </span>
+                    ))}
+                    {p.note && <div>{p.note}</div>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Box>
 
-          {/* Publications Section */}
-          <section id="publications" className="py-20 px-4 bg-white/10 backdrop-blur-sm">
-            <Publications papers={papers} />
-          </section>
+          <Box id="experience" title="Experience">
+            <ul className="list">
+              {experience.map((j) => (
+                <li key={j.org + j.role}>
+                  <JobLine job={j} />
+                </li>
+              ))}
+            </ul>
+            <h3 className="label">PROGRAMS</h3>
+            <ul className="list">
+              {programs.map((j) => (
+                <li key={j.org + j.role}>
+                  <JobLine job={j} />
+                </li>
+              ))}
+            </ul>
+          </Box>
 
-          {/* Contact Section */}
-          <section id="contact" className="py-20 px-4 bg-white/10 backdrop-blur-sm">
-            <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-4xl md:text-5xl font-bold text-[#023E8A] mb-6 fade-in-up">
-                Get in Touch
-              </h2>
-              <div className="bg-white/60 backdrop-blur-sm rounded-2xl p-8 shadow-lg border border-white/20">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                  <div className="text-center">
-                    <div className="text-4xl mb-4">📧</div>
-                    <h3 className="text-xl font-semibold mb-2 text-[#023E8A]">Email</h3>
-                    <a 
-                      href="mailto:evan_luo@brown.edu" 
-                      className="text-gray-700 hover:text-[#023E8A] transition-colors duration-200"
-                    >
-                      evan_luo@brown.edu
-                    </a>
-                  </div>
-                  
-                  <div className="text-center">
-                    <div className="text-4xl mb-4">📍</div>
-                    <h3 className="text-xl font-semibold mb-2 text-[#023E8A]">Location</h3>
-                    <p className="text-gray-700">Providence, RI</p>
-                  </div>
-                </div>
-                
-                <div className="mt-8 pt-8 border-t border-gray-200">
-                  <div className="flex justify-center space-x-6">
-                    <a 
-                      href="https://github.com/Evan-Luo-jpg" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center space-x-2 px-6 py-3 bg-[#023E8A] text-white rounded-lg hover:bg-[#012a5a] transition-colors duration-200"
-                    >
-                      <span>🐙</span>
-                      <span>GitHub</span>
-                    </a>
-                    <a 
-                      href="https://www.linkedin.com/in/evan-luo-48a755261/" 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="flex items-center space-x-2 px-6 py-3 border border-[#023E8A] text-[#023E8A] rounded-lg hover:bg-[#023E8A]/10 transition-colors duration-200"
-                    >
-                      <span>💼</span>
-                      <span>LinkedIn</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
+          <Box id="projects" title="Projects">
+            <table className="ptable">
+              <tbody>
+                {projects.map((p) => (
+                  <tr key={p.title}>
+                    <td className="thumb">
+                      {p.image ? (
+                        <Image src={p.image} alt="" width={108} height={54} />
+                      ) : (
+                        <span className="blank" aria-hidden>
+                          &gt;_
+                        </span>
+                      )}
+                    </td>
+                    <td className="name">
+                      {p.repo ? (
+                        <a href={p.repo} {...ext}>
+                          {p.title}
+                        </a>
+                      ) : (
+                        <b>{p.title}</b>
+                      )}
+                    </td>
+                    <td>
+                      {p.description}
+                      <span className="tech">{p.tech.join(" · ")}</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Box>
+
+          <Box id="skills" title="Skills">
+            <ul className="list">
+              {skills.map((s) => (
+                <li key={s.category}>
+                  <b>{s.category}:</b> {s.items.join(", ")}
+                </li>
+              ))}
+            </ul>
+          </Box>
+
+          <Box id="contact" title="Contact">
+            <ul className="list">
+              <li>
+                <b>Email:</b> <CopyEmail />
+              </li>
+              <li>
+                <b>GitHub:</b>{" "}
+                <a href={profile.github} {...ext}>
+                  {profile.github.replace("https://", "")}
+                </a>
+              </li>
+              <li>
+                <b>LinkedIn:</b>{" "}
+                <a href={profile.linkedin} {...ext}>
+                  {profile.linkedin.replace("https://www.", "").replace(/\/$/, "")}
+                </a>
+              </li>
+              <li>
+                <b>Location:</b> {profile.location}
+              </li>
+            </ul>
+          </Box>
         </main>
+      </div>
 
-        <Footer />
-      </SnowScrollEffect>
+      <Footer />
     </div>
   );
 }

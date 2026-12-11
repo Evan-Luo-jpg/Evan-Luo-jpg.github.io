@@ -1,26 +1,17 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import { Quicksand } from 'next/font/google';
+import { Silkscreen } from "next/font/google";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const pixel = Silkscreen({
+  variable: "--font-pixel",
   subsets: ["latin"],
-});
- 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const quicksand = Quicksand({ 
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Evan's Personal Website",
-  description: "Evan's Portfolio",
+  title: "Evan Luo",
+  description:
+    "Evan Luo: CS + Applied Math at Brown. Research on physics-aware video generation, software engineering, and quant.",
 };
 
 export default function RootLayout({
@@ -29,12 +20,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} ${quicksand.className} antialiased`}
-      >
-        {children}
-      </body>
+    <html lang="en" className={pixel.variable}>
+      <body>{children}</body>
     </html>
   );
 }
