@@ -19,7 +19,7 @@ export const profile = {
   emailUser: "evan_luo",
   emailDomain: "brown.edu",
   github: "https://github.com/Evan-Luo-jpg",
-  linkedin: "https://www.linkedin.com/in/evan-luo-48a755261/",
+  linkedin: "https://www.linkedin.com/in/evan-luo-brown/",
   /** Shown in the footer "view source" badge. */
   sourceRepo: "https://github.com/Evan-Luo-jpg/Evan-Luo-jpg.github.io",
 };
